@@ -61,6 +61,13 @@ def due(scanned_at, now, hour=4):
     return datetime.fromisoformat(scanned_at) < (slot if slot <= now else slot - timedelta(days=1))
 
 
+def needed(last, now):
+    """`last`: the last events.json or None. One scan a day, and one more as soon as a source was added or removed."""
+    if not last or {s["id"] for s in last["sources"]} != {s.ID for s in SOURCES}:
+        return True
+    return due(last["scanned_at"], now)
+
+
 def dump(out):
     return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
 

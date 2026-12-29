@@ -1,6 +1,7 @@
 """Daily scan on Vercel (see `schedules` in vercel.json). Reads the last events.json from Blob, scans, writes it back.
 
-Deploys never scan. The address is public, so there is one scan per day at most: nobody can use it to flood the sources.
+Deploys never scan. The address is public, so there is one scan per day at most, plus one when the
+list of sources has changed: nobody can use it to flood the sources.
 """
 import asyncio
 import json
@@ -14,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from vercel import blob  # noqa: E402
 
-from scanner.__main__ import due, dump, scan  # noqa: E402
+from scanner.__main__ import dump, needed, scan  # noqa: E402
 
 PATH = "events.json"
 
@@ -30,7 +31,7 @@ async def load():
 async def run():
     """-> (HTTP status, message)"""
     last = await load()
-    if last and not due(last["scanned_at"], datetime.now(timezone.utc)):
+    if not needed(last, datetime.now(timezone.utc)):
         return 200, f"nothing to do, scanned at {last['scanned_at']}"
     out, lines = scan(lambda: last["events"] if last else [])
     print("\n".join(lines))

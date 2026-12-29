@@ -330,6 +330,13 @@ class Due(unittest.TestCase):
         self.assertFalse(self.check("2026-12-30T05:00:01+01:00", "2026-12-31T03:59:59"))
         self.assertTrue(self.check("2026-12-30T05:00:01+01:00", "2026-12-31T04:00:00"))
 
+    def test_new_source_allows_one_more_scan(self):
+        now = datetime.fromisoformat("2026-12-30T10:00:00+00:00")
+        last = {"scanned_at": "2026-12-30T05:00:01+01:00", "sources": [{"id": s.ID} for s in cli.SOURCES]}
+        self.assertFalse(cli.needed(last, now))
+        self.assertTrue(cli.needed({**last, "sources": last["sources"][1:]}, now))
+        self.assertTrue(cli.needed(None, now))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -22,4 +22,4 @@ die Tests. Schlägt einer fehl, bleibt die alte Version online.
 
 **Täglicher Scan:** Ein Vercel-Schedule ruft um 04:00 UTC (05:00, im Sommer 06:00 in Bern) [api/scan.py](api/scan.py) auf. Die Funktion
 schreibt `events.json` in den Blob-Speicher, die Seite liest sie unter `/data/events.json`. Weitere Aufrufe am
-selben Tag tun nichts. Die Events kommen nie ins Repo. Bis die Nutzungsrechte der Quellen geklärt sind, bleibt die Seite auf `noindex`.
+selben Tag tun nichts, ausser die Liste der Quellen hat sich geändert: Dann scannt der nächste Aufruf einmal. Die Events kommen nie ins Repo. Bis die Nutzungsrechte der Quellen geklärt sind, bleibt die Seite auf `noindex`.
