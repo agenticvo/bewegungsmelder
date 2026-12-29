@@ -1,7 +1,6 @@
-"""Daily scan on Vercel (see `crons` in vercel.json). Reads the last events.json from Blob, scans, writes it back.
+"""Daily scan on Vercel (see `schedules` in vercel.json). Reads the last events.json from Blob, scans, writes it back.
 
-Deploys never scan. The address is public, so it does nothing while the data is younger than MIN_AGE: nobody can use it to
-flood the sources.
+Deploys never scan. The address is public, so there is one scan per day at most: nobody can use it to flood the sources.
 """
 import asyncio
 import json
@@ -18,7 +17,13 @@ from vercel import blob  # noqa: E402
 from scanner.__main__ import dump, scan  # noqa: E402
 
 PATH = "events.json"
-MIN_AGE = timedelta(hours=20)
+HOUR = 4  # UTC, the hour in vercel.json
+
+
+def due(scanned_at, now):
+    """True if the last scan is from before the latest scheduled time."""
+    slot = now.replace(hour=HOUR, minute=0, second=0, microsecond=0)
+    return datetime.fromisoformat(scanned_at) < (slot if slot <= now else slot - timedelta(days=1))
 
 
 async def load():
@@ -32,8 +37,8 @@ async def load():
 async def run():
     """-> (HTTP status, message)"""
     last = await load()
-    if last and datetime.now(timezone.utc) - datetime.fromisoformat(last["scanned_at"]) < MIN_AGE:
-        return 200, f"still fresh, scanned at {last['scanned_at']}"
+    if last and not due(last["scanned_at"], datetime.now(timezone.utc)):
+        return 200, f"nothing to do, scanned at {last['scanned_at']}"
     out, lines = scan(lambda: last["events"] if last else [])
     print("\n".join(lines))
     if out is None:
