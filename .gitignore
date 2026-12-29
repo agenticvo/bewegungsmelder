@@ -7,3 +7,5 @@ node_modules/
 .claude/
 # gescannte Events gehören in die Datenbank, nicht ins Repo
 data/
+# Build-Ausgabe auf Vercel
+public/

@@ -16,3 +16,6 @@ Python ab 3.10, keine Pakete nötig.
 - [web/](web/): das Portal, eine HTML-Datei ohne Build
 - [SPEC.md](SPEC.md): was gebaut wird und warum
 - [QUELLEN.md](QUELLEN.md): woher die Events kommen
+
+**Deploy:** Jeder Push auf `main` geht auf Vercel. Der Build ([vercel.json](vercel.json)) führt den Scanner aus und legt die Events neben
+das Portal, sie kommen nie ins Repo. Bis die Nutzungsrechte der Quellen geklärt sind, bleibt die Seite auf `noindex`.
