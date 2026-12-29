@@ -34,7 +34,7 @@ async def run():
     last = await load()
     if last and datetime.now(timezone.utc) - datetime.fromisoformat(last["scanned_at"]) < MIN_AGE:
         return 200, f"still fresh, scanned at {last['scanned_at']}"
-    out, lines = scan(last["events"] if last else [])
+    out, lines = scan(lambda: last["events"] if last else [])
     print("\n".join(lines))
     if out is None:
         return 502, "no source readable, old data kept"

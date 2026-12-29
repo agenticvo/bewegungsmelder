@@ -35,8 +35,11 @@ def run_source(source, lo, hi):
         return None, {**info, "status": "fail", "count": 0, "note": f"{type(ex).__name__}: {ex}"[:300]}
 
 
-def scan(previous=(), days=21):
-    """-> (contents of events.json, or None if no source was readable; status lines)"""
+def scan(previous=list, days=21):
+    """-> (contents of events.json, or None if no source was readable; status lines)
+
+    `previous` returns the events of the last scan, and is only asked when there is something to merge.
+    """
     now = local_now()
     lo, hi = now.date(), now.date() + timedelta(days=days - 1)
     with ThreadPoolExecutor() as pool:
@@ -45,7 +48,7 @@ def scan(previous=(), days=21):
     if all(events is None for events, _ in done):
         return None, lines
     stamp = now.isoformat(timespec="seconds")
-    events = merge({info["id"]: ev for ev, info in done}, list(previous), stamp, lo, hi, [s.ID for s in SOURCES])
+    events = merge({info["id"]: ev for ev, info in done}, list(previous()), stamp, lo, hi, [s.ID for s in SOURCES])
     return {"scanned_at": stamp, "window": {"from": lo.isoformat(), "to": hi.isoformat()},
             "sources": [info for _, info in done], "events": events}, lines
 
@@ -60,7 +63,9 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "data" / "events.json")
     args = ap.parse_args(argv)
 
-    previous = json.loads(args.out.read_text(encoding="utf-8"))["events"] if args.out.exists() else []
+    def previous():
+        return json.loads(args.out.read_text(encoding="utf-8"))["events"] if args.out.exists() else []
+
     out, lines = scan(previous, args.days)
     print("\n".join(lines))
     if out is None:
