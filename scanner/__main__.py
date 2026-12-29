@@ -53,6 +53,12 @@ def scan(previous=list, days=21):
             "sources": [info for _, info in done], "events": events}, lines
 
 
+def due(scanned_at, now, hour=4):
+    """True if the last scan is from before the latest daily scan time. `hour` is in UTC, as in vercel.json."""
+    slot = now.replace(hour=hour, minute=0, second=0, microsecond=0)
+    return datetime.fromisoformat(scanned_at) < (slot if slot <= now else slot - timedelta(days=1))
+
+
 def dump(out):
     return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
 

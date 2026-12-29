@@ -6,7 +6,7 @@ import asyncio
 import json
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -14,16 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from vercel import blob  # noqa: E402
 
-from scanner.__main__ import dump, scan  # noqa: E402
+from scanner.__main__ import due, dump, scan  # noqa: E402
 
 PATH = "events.json"
-HOUR = 4  # UTC, the hour in vercel.json
-
-
-def due(scanned_at, now):
-    """True if the last scan is from before the latest scheduled time."""
-    slot = now.replace(hour=HOUR, minute=0, second=0, microsecond=0)
-    return datetime.fromisoformat(scanned_at) < (slot if slot <= now else slot - timedelta(days=1))
 
 
 async def load():
