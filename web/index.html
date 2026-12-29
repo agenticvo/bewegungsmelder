@@ -8,8 +8,8 @@
 <title>bewegungsmelder</title>
 <style>
 /* Design: JetBrains Mono for dates, labels, numbers; Instrument Sans for content; one accent; dark only; full width.
-   Without interests every event looks the same. With interests, rows grow with the number of matches: 1 = accent dot and
-   reasons, 2 or more = big title and graphic, at most TOP_MAX per day. */
+   Matches with the profile get the accent dot and reasons. The best TOP_MAX of each day get a big title and graphic, without
+   a profile by a neutral rule and in grey (see best). */
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format("woff2")}
 @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans-latin.woff2) format("woff2")}
 :root{color-scheme:dark;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -191,13 +191,16 @@ function icsName(e){return (e.id||'event').replace(/[^a-z0-9-]/gi,'-').slice(0,6
 function maps(e){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([e.venue,e.city||'Bern'].filter(Boolean).join(', '))}
 
 function cats(e){return [CAT[e.category]?e.category:'other'].concat((e.tags||[]).map(function(t){return TAGCAT[t]}).filter(Boolean))}
+// what a profile can like: the source's own tags plus our categories, so "musik" also finds jazz and klassik
+function topics(e){return (e.tags||[]).concat(cats(e).filter(function(c){return c!=='other'}).map(function(c){return CAT[c]})).filter(function(t,i,a){return a.indexOf(t)===i})}
 function isNew(e){return e.first_seen>data._base&&days(e.first_seen,data._scan)<=NEW_DAYS}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function hay(e){return norm([e.title,e.subtitle,e.venue,e.city,e.free?'gratis':''].concat(e.tags||[],cats(e).map(function(c){return CAT[c]})).filter(Boolean).join(' '))}
 function plural(n){return n+(n===1?' Event':' Events')}
 // runs (date_end set) are open on `days`; without `days` the source gives no opening days
 function open(e,k){return e.days?e.days.indexOf(k)>=0:e.date<=k&&k<=e.date_end}
-function why(e){return (e.tags||[]).filter(function(t){return marks.like.has('tag:'+t)}).concat(marks.like.has('venue:'+e.venue)?[e.venue]:[])}
+function title(t){return t.replace(/(^|[\s/])(\p{L})/gu,function(m,a,b){return a+b.toUpperCase()})}
+function why(e){return topics(e).filter(function(t){return marks.like.has('tag:'+t)}).map(title).concat(marks.like.has('venue:'+e.venue)?[e.venue]:[])}
 
 function row(e,top){
   var me=marks.like.size>0,on=function(k){return marks[k].has(e.id)},w=me?why(e):[],run=!!e.date_end;
@@ -226,8 +229,20 @@ function row(e,top){
       (me?btn('star',on('star')?'★':'☆',' class="star" aria-label="merken" aria-pressed="'+on('star')+'"'):'')+
     '</div></article>'}
 
+// The big ones of a day, at most TOP_MAX. With a profile: any match counts; remembered first, then more matches, then
+// rarely shown. Without: a neutral pick, fewer on small days: rarely shown, one per venue, then by chance (fixed per event).
+function chance(e){var h=7;for(var i=0;i<e.id.length;i++)h=Math.imul(h^e.id.charCodeAt(i),16777619);return h>>>0}
+function best(l){
+  var me=marks.like.size>0,seen={};
+  return l.filter(function(e){return e.status==='scheduled'&&(me?why(e).length:!e.date_end)})
+    .map(function(e){return {e:e,r:[me&&marks.star.has(e.id)?1:0,me?why(e).length:0,-data._shows[e.title+'|'+e.venue],chance(e)]}})
+    .sort(function(a,b){for(var i=0;i<4;i++)if(a.r[i]!==b.r[i])return b.r[i]-a.r[i];return 0})
+    .map(function(x){return x.e})
+    .filter(function(e){return me||!seen[e.venue]&&(seen[e.venue]=1)})
+    .slice(0,me?TOP_MAX:Math.min(TOP_MAX,Math.round(l.length/8)))}
+
 function rows(l){
-  var top=l.filter(function(e){return why(e).length>1}).sort(function(a,b){return why(b).length-why(a).length}).slice(0,TOP_MAX);
+  var top=best(l);
   return l.sort(function(a,b){return (a.time||'99').localeCompare(b.time||'99')||why(b).length-why(a).length})
     .map(function(e){return row(e,top.indexOf(e)>=0)}).join('')}
 
@@ -335,7 +350,8 @@ fetch('../data/events.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 
   data=j;data.events=(data.events||[]).filter(function(e){return e&&e.id&&e.date&&e.title&&web(e.url)});
   var fs=data.events.map(function(e){return e.first_seen||''}).filter(Boolean).sort();
   data._base=fs[0]||'';data._scan=(data.scanned_at||'').slice(0,10)||today;data._to=(data.window||{}).to||'9999';
-  data._tags=common([].concat.apply([],data.events.map(function(e){return e.tags||[]})),5,40).filter(function(t){return t!=='diverses'});
+  data._shows={};data.events.forEach(function(e){var k=e.title+"|"+e.venue;data._shows[k]=(data._shows[k]||0)+1});
+  data._tags=common([].concat.apply([],data.events.map(topics)),5,40).filter(function(t){return t!=='diverses'});
   data._venues=common(data.events.map(function(e){return e.venue}).filter(Boolean),4,40);
   head();render();wire();
 }).catch(function(err){$('sync').textContent='keine Daten';$('note').textContent='data/events.json nicht lesbar ('+err.message+').';$('note').hidden=false});

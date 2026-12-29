@@ -38,6 +38,8 @@ gewinnt die direkteste (Venue vor Agenda), die anderen füllen Lücken. Absagen 
 - Ohne Konto ist alles lesbar, nach Datum sortiert.
 - Das Profil sortiert, es versteckt nichts. Ausblenden nur auf ausdrücklichen Wunsch.
 - Ranking per Regel und erklärbar („weil: Film, Lieblings-Venue“).
+- Gross gezeigt werden höchstens drei Events pro Tag. Mit Profil die besten Treffer, ohne Profil eine neutrale Auswahl: einmalige vor
+  Serien, pro Ort eines, sonst Zufall. Ohne Profil gibt es keinen Empfehlungspunkt.
 
 ## Akkuratheit (Vorschlag)
 
