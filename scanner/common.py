@@ -66,8 +66,10 @@ def price_text(values):
 
 
 def event(*, title, date, venue, url, source, time=None, date_end=None, days=None, subtitle=None, city="Bern",
-          category="other", tags=(), price=None, free=None, status="scheduled"):
-    """Unknown stays None. `date_end` and `days` are only set for runs such as exhibitions."""
+          category="other", tags=(), price=None, free=None, status="scheduled", image=None):
+    """Unknown stays None. `date_end` and `days` are only set for runs such as exhibitions.
+
+    `image` is only an address at the source. The picture itself is never copied."""
     return {
         "id": None, "title": clean(title), "subtitle": clean(subtitle) or None,
         "date": date.isoformat(), "time": time,
@@ -75,5 +77,6 @@ def event(*, title, date, venue, url, source, time=None, date_end=None, days=Non
         "venue": clean(venue), "city": clean(city) or "Bern",
         "category": category if category in CATEGORIES else "other", "tags": sorted(set(tags)),
         "price": price, "free": free, "status": status,
-        "url": url, "source": source, "also": [], "first_seen": None, "last_verified": None,
+        "url": url, "image": image if str(image).startswith("https://") else None,
+        "source": source, "also": [], "first_seen": None, "last_verified": None,
     }

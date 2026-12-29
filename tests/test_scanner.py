@@ -100,6 +100,15 @@ class Bka(unittest.TestCase):
             with self.assertRaises(SourceError):
                 bka.parse(text, LO, HI)
 
+    def test_picture(self):
+        big, small = "https://x.test/a.jpg", "https://x.test/a.webp"
+        def got(**kw):
+            return bka_parse(row(**kw))[0][0]["image"]
+        self.assertEqual(got(images=[{"url": big, "url_webp_size_1024_q_65": small}]), small)
+        self.assertEqual(got(images=[{"url": big}]), big)
+        self.assertIsNone(got(images=[]))
+        self.assertIsNone(got(images=[{"url": "javascript:alert(1)"}]))
+
 
 def ld(**kw):
     return f'<script type="application/ld+json">{json.dumps({"@type": "Event", **kw})}</script>'
@@ -120,6 +129,12 @@ class JsonLd(unittest.TestCase):
         self.assertFalse(partial)
         self.assertEqual((e["title"], e["subtitle"], e["price"], e["category"], e["tags"]),
                          ("Titel", "Wer & Was", "CHF 25–30", "club", ["rap", "techno"]))
+
+    def test_gaskessel_poster(self):
+        self.assertIsNone(self.gk()[0][0]["image"])
+        page = self.PAGE.replace("</article>", '<img alt="" class="posterblock" src="/media/poster/a.jpg"/></article>')
+        with mock.patch.object(self, "PAGE", page):
+            self.assertEqual(self.gk()[0][0]["image"], "https://gaskessel.ch/media/poster/a.jpg")
 
     def test_cancelled(self):
         self.assertEqual(self.gk(eventStatus="https://schema.org/EventCancelled")[0][0]["status"], "cancelled")
@@ -216,6 +231,18 @@ class Merge(unittest.TestCase):
             got = run({"buehnenbern": [ev(source="buehnenbern", venue=mine)], "bka": [ev(venue=theirs)]})
             self.assertEqual(len(got), 1, mine)
         self.assertEqual(len(run({"bka": [ev(venue="Stadttheater Bern"), ev(venue="Stadttheater Biel")]})), 2)
+
+    def test_picture_comes_from_the_agenda_and_other_dates(self):
+        pic = "https://x.test/a.webp"
+        got = run({"buehnenbern": [ev(source="buehnenbern"), ev(day="2027-01-10", source="buehnenbern"),
+                                   ev("Anderes", source="buehnenbern")], "bka": [ev(image=pic)]})
+        self.assertEqual({(e["title"], e["date"]): e["image"] for e in got},
+                         {("Nacht", "2027-01-08"): pic, ("Nacht", "2027-01-10"): pic, ("Anderes", "2027-01-08"): None})
+
+    def test_old_events_without_the_picture_field(self):
+        old = run({"bka": [ev()]})
+        del old[0]["image"]
+        self.assertIsNone(run({"bka": None}, old)[0]["image"])
 
     def test_spelling_variants(self):
         def count(a, b):

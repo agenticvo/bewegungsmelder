@@ -21,13 +21,16 @@ Vieles hier ist Vorschlag, nicht Beschluss. Offene Entscheide stehen am Ende.
 ## Datenmodell (Entwurf)
 
 - `events`: `id`, `title`, `subtitle`, `date`, `time`, `date_end`, `days[]`, `venue`, `city`, `category`, `tags[]`, `price`,
-  `free`, `status` (`scheduled|cancelled|postponed|sold_out`), `url`, `source`, `also[]`, `first_seen`, `last_verified`
+  `free`, `status` (`scheduled|cancelled|postponed|sold_out`), `url`, `image`, `source`, `also[]`, `first_seen`, `last_verified`
 - `sources`: `id`, `name`, `url`, `status` (`ok|partial|fail|skipped`), `count`, `note`
 - `profiles` und `marks`: privat pro Konto, siehe „Login und Profilseite“
 - `reports`: Meldungen „stimmt nicht“
 
 `category`: `music|club|film|stage|art|talk|other`. `null` heisst immer unbekannt, auch bei `free`. `date_end` und `days` (offene
 Tage im Zeitfenster) gibt es nur bei Laufzeiten wie Ausstellungen. `status: scheduled` heisst: Die Quelle meldet nichts anderes.
+
+`image` ist nur die Adresse des Bilds bei der Quelle, das Bild wird nicht kopiert. Die Seite zeigt es schwarzweiss, ohne Bild eine
+Grafik.
 
 Fällt eine Quelle aus, bleiben ihre bekannten Events mit altem `last_verified` stehen. Gibt es ein Event in mehreren Quellen,
 gewinnt die direkteste (Venue vor Agenda), die anderen füllen Lücken. Absagen zählen aus jeder Quelle.
@@ -37,7 +40,7 @@ gewinnt die direkteste (Venue vor Agenda), die anderen füllen Lücken. Absagen 
 - Ohne Konto ist alles lesbar, nach Datum sortiert.
 - Das Profil sortiert, es versteckt nichts. Ausblenden nur auf ausdrücklichen Wunsch.
 - Ranking per Regel und erklärbar („weil: Film, Lieblings-Venue“).
-- Gross gezeigt werden höchstens drei Events pro Tag. Mit Profil die besten Treffer, ohne Profil eine neutrale Auswahl: einmalige vor
+- Gross gezeigt werden höchstens drei Events pro Tag. Mit Profil die besten Treffer, ohne Profil eine neutrale Auswahl: mit Bild, einmalige vor
   Serien, pro Ort eines, sonst Zufall. Ohne Profil gibt es keinen Empfehlungspunkt.
 
 ## Login und Profilseite (Vorschlag, noch nicht gebaut)
@@ -82,6 +85,7 @@ mindestens 90 % der Termine dieser Venues vorhanden.
 ## Datenschutz
 
 Geschmack kann Haltung oder Orientierung verraten. Profil und Markierungen sind privat pro Konto, nie in URLs, Logs oder im Repo.
+Bilder lädt der Browser direkt bei der Quelle, sie sieht dabei die IP-Adresse, aber nicht die besuchte Seite.
 Kein Tracking. Export und Löschen selbst auslösbar. Datenschutzerklärung und Kontaktadresse vor dem Start.
 
 ## Reihenfolge (Vorschlag)
@@ -120,4 +124,5 @@ MCP mit Profil setzt das Login voraus. „Bester Match“ geht schon mit dem Pro
 - [ ] Login: Supabase mit E-Mail-Code wie oben? Versanddienst und Region?
 - [ ] Nur Kultur, oder auch Sport, Märkte, Kurse, Kinderprogramm?
 - [ ] Wo endet Bern (Gemeinden der Agglo)?
+- [ ] Bilder: Einverständnis der Quellen, auch für Schwarzweiss und Zuschneiden? Die Kulturagenda liefert keine Bildnachweise.
 - [ ] Name, Domain, Lizenz (die Domain braucht es vor dem Login, für den Mailversand)

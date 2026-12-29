@@ -82,6 +82,7 @@ def dedupe(events, priority):
         if len(daily) > 1:
             for o in daily:
                 o["also"] = sorted({*o["also"], e["source"]})
+                o["image"] = o.get("image") or e.get("image")
             continue
         twin = next((o for o in out if same(o, e)), None)
         if not twin:
@@ -95,8 +96,8 @@ def dedupe(events, priority):
             twin["title"] = e["title"]
         if len(titles[twin["url"]]) > 1 and len(titles[e["url"]]) == 1:  # a page about this event beats a full programme
             twin["url"] = e["url"]
-        for field in ("time", "subtitle"):
-            twin[field] = twin[field] or e[field]
+        for field in ("time", "subtitle", "image"):
+            twin[field] = twin.get(field) or e.get(field)
         if twin["price"] is None:
             twin["price"], twin["free"] = e["price"], e["free"]
         if twin["category"] == "other":
@@ -104,6 +105,13 @@ def dedupe(events, priority):
         twin["tags"] = sorted({*twin["tags"], *e["tags"]})
         twin["status"] = max(twin["status"], e["status"], key=SEVERITY.index)
     return out
+
+
+def share_images(events):
+    """A show on several dates: a date without a picture takes the one of another date."""
+    known = {(slug(e["title"]), venue_key(e)): e["image"] for e in events if e.get("image")}
+    for e in events:
+        e["image"] = e.get("image") or known.get((slug(e["title"]), venue_key(e)))
 
 
 def assign_ids(events):
@@ -134,6 +142,7 @@ def merge(results, previous, now, lo, hi, priority):
             if (old["date_end"] or old["date"]) >= lo.isoformat() and old["date"] <= hi.isoformat():
                 pool.append(dict(old))
     events = dedupe(pool, priority)
+    share_images(events)
     assign_ids(events)
     known = {o["id"]: o for o in previous}
     for e in events:

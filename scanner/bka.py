@@ -65,6 +65,12 @@ def title(e):
     return (re.sub(rf"\s*[-–|]\s*{re.escape(org)}$", "", t) if org else t) or t
 
 
+def image(e):
+    """The source offers small versions of every picture. Prefer them to the original upload."""
+    first = (e.get("images") or [{}])[0]
+    return first.get("url_webp_size_1024_q_65") or first.get("url")
+
+
 def is_run(e):
     if not e.get("date_to"):
         return False
@@ -127,7 +133,7 @@ def parse(text, lo, hi):
             date_end=end if run else None, days=days if e.get("recurrence") == "week" else None,
             venue=place["name"], city=place.get("city"), url="https://www.bka.ch/event/" + e["slug"], source=ID,
             category=next((CATS[c] for c in [main, *cats] if c in CATS), "other"), tags=tags,
-            price=text_price, free=free, status=STATUS[e["event_status"]])
+            price=text_price, free=free, status=STATUS[e["event_status"]], image=image(e))
         if not run:
             singles.append(ev)
             continue

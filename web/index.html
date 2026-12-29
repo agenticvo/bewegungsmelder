@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c0b0b">
 <title>bewegungsmelder</title>
 <style>
 /* Design: JetBrains Mono for dates, labels, numbers; Instrument Sans for content; one accent; dark only; full width.
@@ -71,6 +72,9 @@ grid-template-areas:"t p h m";grid-template-columns:64px 132px minmax(0,1fr) min
 .tm{grid-area:t;padding-top:4px;font-family:var(--mono);font-size:17px;font-weight:500;color:var(--dim)}.hit .tm{color:var(--accent)}
 .pic{grid-area:p;width:100%;aspect-ratio:3/2;border-radius:4px;background:repeating-radial-gradient(circle at var(--x) var(--y),var(--ring) 0 1.5px,transparent 1.5px var(--gap)),var(--panel)}
 .top .pic{background:repeating-radial-gradient(circle at var(--x) var(--y),var(--ring) 0 2px,transparent 2px calc(var(--gap)*2)),var(--panel)}
+/* Pictures come straight from the source. Always black and white. If one is missing or fails, the rings stay. */
+.pic{position:relative;overflow:hidden;isolation:isolate}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:grayscale(1) contrast(1.08)}
 .ti{grid-area:h;min-width:0;margin:0;font-size:21px;line-height:1.2;letter-spacing:-.01em;font-weight:600;overflow-wrap:anywhere}.ti a{display:block}
 .even .ti{font-size:clamp(22px,2.2vw,32px)}.hit .ti{font-size:clamp(24px,2.4vw,36px)}
 .top .ti{font-size:clamp(32px,4.8vw,72px);line-height:1;letter-spacing:-.035em}
@@ -211,7 +215,7 @@ function row(e,top){
   var end=run&&pd(e.date_end);
   return '<article class="ev'+(me?'':' even')+(w.length?' hit':'')+(top?' top':'')+'" data-id="'+esc(e.id)+'">'+
     '<div class="tm">'+(e.time?esc(e.time):'<span aria-label="Zeit unbekannt">–</span>')+'</div>'+
-    '<div class="pic" aria-hidden="true" style="--x:'+(seed%121-10)+'%;--y:'+(seed%113-6)+'%;--gap:'+(8+seed%11)+'px"></div>'+
+    '<div class="pic" aria-hidden="true" style="--x:'+(seed%121-10)+'%;--y:'+(seed%113-6)+'%;--gap:'+(8+seed%11)+'px">'+(e.image?'<img src="'+esc(e.image)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'')+'</div>'+
     '<h3 class="ti'+(e.title.length>60?' long':'')+'"><a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.title)+'</a></h3>'+
     '<div class="mt"><div>'+
       '<div class="vn"><a href="'+esc(maps(e))+'" target="_blank" rel="noopener" title="Auf Google Maps zeigen">'+
@@ -229,14 +233,14 @@ function row(e,top){
       (me?btn('star',on('star')?'★':'☆',' class="star" aria-label="merken" aria-pressed="'+on('star')+'"'):'')+
     '</div></article>'}
 
-// The big ones of a day, at most TOP_MAX. With a profile: any match counts; remembered first, then more matches, then
-// rarely shown. Without: a neutral pick, fewer on small days: rarely shown, one per venue, then by chance (fixed per event).
+// The big ones of a day, at most TOP_MAX. With a profile: any match counts; remembered first, then more matches, then with a picture, then
+// rarely shown. Without: a neutral pick, fewer on small days: with a picture, rarely shown, one per venue, then by chance (fixed per event).
 function chance(e){var h=7;for(var i=0;i<e.id.length;i++)h=Math.imul(h^e.id.charCodeAt(i),16777619);return h>>>0}
 function best(l){
   var me=marks.like.size>0,seen={};
   return l.filter(function(e){return e.status==='scheduled'&&(me?why(e).length:!e.date_end)})
-    .map(function(e){return {e:e,r:[me&&marks.star.has(e.id)?1:0,me?why(e).length:0,-data._shows[e.title+'|'+e.venue],chance(e)]}})
-    .sort(function(a,b){for(var i=0;i<4;i++)if(a.r[i]!==b.r[i])return b.r[i]-a.r[i];return 0})
+    .map(function(e){return {e:e,r:[me&&marks.star.has(e.id)?1:0,me?why(e).length:0,e.image?1:0,-data._shows[e.title+'|'+e.venue],chance(e)]}})
+    .sort(function(a,b){for(var i=0;i<5;i++)if(a.r[i]!==b.r[i])return b.r[i]-a.r[i];return 0})
     .map(function(x){return x.e})
     .filter(function(e){return me||!seen[e.venue]&&(seen[e.venue]=1)})
     .slice(0,me?TOP_MAX:Math.min(TOP_MAX,Math.round(l.length/8)))}
@@ -245,6 +249,8 @@ function rows(l){
   var top=best(l);
   return l.sort(function(a,b){return (a.time||'99').localeCompare(b.time||'99')||why(b).length-why(a).length})
     .map(function(e){return row(e,top.indexOf(e)>=0)}).join('')}
+
+document.addEventListener('error',function(x){if(x.target.matches&&x.target.matches('.pic img'))x.target.remove()},true);
 
 function render(){
   var me=marks.like.size>0,up=data.events.filter(function(e){return (e.date_end||e.date)>=today});
@@ -342,7 +348,7 @@ function head(){
   $('foot').innerHTML='<details><summary>Quellen '+S.length+(bad?' · <span class="bad">'+bad+' nicht lesbar</span>':'')+'</summary>'+
     S.map(function(x){return '<div class="src"><a href="'+esc(web(x.url)?x.url:'#')+'" target="_blank" rel="noopener">'+esc(x.name)+'</a><span>'+(x.count!=null?esc(x.count):'')+'</span>'+
       '<span class="'+esc(x.status)+'">'+esc({ok:'ok',partial:'teilweise',fail:'fehlt',skipped:'übersprungen'}[x.status]||x.status)+'</span>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</div>'}).join('')+'</details>'+
-    '<ul><li>Profil, ★, Fix und Ausblenden gelten nur in diesem Browser.</li><li>Google Cal und Apple Cal öffnen einen vorausgefüllten Termin, gespeichert wird erst mit deinem Klick.</li></ul>';
+    '<ul><li>Profil, ★, Fix und Ausblenden gelten nur in diesem Browser.</li><li>Google Cal und Apple Cal öffnen einen vorausgefüllten Termin, gespeichert wird erst mit deinem Klick.</li><li>Bilder kommen direkt von den Seiten der Quellen, hier schwarzweiss. Die Rechte liegen bei den Veranstaltern und Fotograf:innen.</li></ul>';
   ['filters','days','foot','me'].forEach(function(i){$(i).hidden=false})}
 function web(u){return /^https?:\/\//i.test(u||'')}
 

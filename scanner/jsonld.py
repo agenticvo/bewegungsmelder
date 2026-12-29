@@ -67,6 +67,7 @@ class Gaskessel:
                 continue
             sub = re.search(r'class="subtitle">(.*?)</div>', art, re.S)
             genre = re.search(r'class="eventgenre">(.*?)</div>', art, re.S)
+            poster = re.search(r'<img[^>]*class="posterblock"[^>]*src="(/[^"]+)"', art)
             prices = []
             for name, value in re.findall(r'class="tcell">(.*?)</div>\s*<div class="tcell">(.*?)</div>', art, re.S):
                 m = re.fullmatch(r"(\d+)(?:\.(\d\d)|\.[-–])", clean(value))
@@ -77,6 +78,7 @@ class Gaskessel:
             out[path[1]] = {
                 "title": title[1], "subtitle": sub[1] if sub else None, "tags": [g for g in genres if g],
                 "prices": prices, "sold_out": "ausverkauft" in head or "sold out" in head,
+                "image": "https://gaskessel.ch" + poster[1] if poster else None,
             }
         return out
 
@@ -92,7 +94,8 @@ class Gaskessel:
             st = status(x)
             return event(title=d.get("title") or x["name"], subtitle=d.get("subtitle"), date=day, time=time,
                          venue="Gaskessel", url=x["url"], source=cls.ID, category=category, tags=tags, price=price,
-                         free=free, status="sold_out" if st == "scheduled" and d.get("sold_out") else st)
+                         free=free, status="sold_out" if st == "scheduled" and d.get("sold_out") else st,
+                         image=d.get("image"))
         return read(page, build, lo, hi)
 
     @classmethod
