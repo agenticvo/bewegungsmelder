@@ -15,8 +15,8 @@ class SourceError(Exception):
     """The source is unreachable or no longer looks the way its parser expects."""
 
 
-def fetch(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+def fetch(url, timeout=60, headers=None):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     for attempt in (1, 2):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:

@@ -15,6 +15,11 @@ def quick(url):
     return fetch(url, timeout=15)
 
 
+def ajax(url):
+    """Some pages only hand out more entries to a request that says it comes from their own script."""
+    return fetch(url, timeout=15, headers={"X-Requested-With": "XMLHttpRequest"})
+
+
 def flat(page):
     return re.sub(r"\s+", " ", page)
 
@@ -273,7 +278,7 @@ class Progr:
         return out
 
     @classmethod
-    def scan(cls, lo, hi, get=quick):
+    def scan(cls, lo, hi, get=quick, more_days=ajax):
         page = get(cls.URL)
         if 'id="agendalist"' not in page:
             raise SourceError("no agenda in the page")
@@ -283,10 +288,10 @@ class Progr:
             if not offset or datetime.fromtimestamp(int(offset)).date() > hi:
                 break
             try:
-                more = json.loads(get(f"{cls.URL}?method=getData&offset={offset}&daycount=14"))
+                more = json.loads(more_days(f"{cls.URL}?method=getData&offset={offset}&daycount=14"))
                 found, unreadable = cls.parse(more["data"], lo, hi)
-            except (ValueError, KeyError, TypeError) as ex:
-                raise SourceError(f"unexpected answer for later days: {ex!r}") from ex
+            except (SourceError, ValueError, KeyError, TypeError):  # keep the days that were readable
+                return cls.join(events), True, f"spätere Tage fehlen ab {datetime.fromtimestamp(int(offset)).date()}"
             events, bad = events + found, bad + unreadable
             offset = str(more.get("offset") or "") if str(more.get("hasmore")) == "1" else ""
         return cls.join(events), bad > 0, f"{bad} Einträge unlesbar" if bad else ""

@@ -79,11 +79,14 @@ class Houses(unittest.TestCase):
                + entry("2027-01-08", "t/", "Tanz", "Tanz", 'PROGR Aula<br/>20–23 Uhr<br/><span>Eintritt: </span>Frei'))
         two = json.dumps({"offset": "1800918000", "hasmore": "1",
                           "data": entry("2027-01-22", "s/", "Schau", "Ausstellung", show)})
-        events, partial, _ = Progr.scan(LO, HI, lambda url: two if "getData" in url else one)
+        events, partial, _ = Progr.scan(LO, HI, lambda url: one, lambda url: two)
         self.assertFalse(partial)
         self.assertEqual([(e["title"], e["date"], e["date_end"], e["days"], e["time"]) for e in events],
                          [("Schau", "2027-01-06", "2027-01-30", ["2027-01-08", "2027-01-22"], "14:00"),
                           ("Tanz", "2027-01-08", None, None, "20:00")])
+        events, partial, note = Progr.scan(LO, HI, lambda url: one, lambda url: "<!DOCTYPE html>")
+        self.assertEqual((len(events), partial), (2, True))  # the first days stay when later ones cannot be read
+        self.assertIn("spätere Tage fehlen", note)
         self.assertEqual(Progr.period("21.12.2026 – 21.03.2027"), (date(2026, 12, 21), date(2027, 3, 21)))
 
     def test_generationenhaus_reads_time_and_period_from_the_entry(self):
