@@ -23,8 +23,7 @@ Vieles hier ist Vorschlag, nicht Beschluss. Offene Entscheide stehen am Ende.
 - `events`: `id`, `title`, `subtitle`, `date`, `time`, `date_end`, `days[]`, `venue`, `city`, `category`, `tags[]`, `price`,
   `free`, `status` (`scheduled|cancelled|postponed|sold_out`), `url`, `source`, `also[]`, `first_seen`, `last_verified`
 - `sources`: `id`, `name`, `url`, `status` (`ok|partial|fail|skipped`), `count`, `note`
-- `profiles`: Vorlieben pro Konto (privat)
-- `marks`: gemerkte und ausgeblendete Events pro Konto (privat)
+- `profiles` und `marks`: privat pro Konto, siehe „Login und Profilseite“
 - `reports`: Meldungen „stimmt nicht“
 
 `category`: `music|club|film|stage|art|talk|other`. `null` heisst immer unbekannt, auch bei `free`. `date_end` und `days` (offene
@@ -40,6 +39,40 @@ gewinnt die direkteste (Venue vor Agenda), die anderen füllen Lücken. Absagen 
 - Ranking per Regel und erklärbar („weil: Film, Lieblings-Venue“).
 - Gross gezeigt werden höchstens drei Events pro Tag. Mit Profil die besten Treffer, ohne Profil eine neutrale Auswahl: einmalige vor
   Serien, pro Ort eines, sonst Zufall. Ohne Profil gibt es keinen Empfehlungspunkt.
+
+## Login und Profilseite (Vorschlag, noch nicht gebaut)
+
+**Grundsatz:** Ohne Konto bleibt alles nutzbar, auch Profil, ★ und Ausblenden im Browser. Ein Konto bringt nur eines dazu: dieselbe
+Auswahl auf allen Geräten.
+
+**Anmelden**
+1. Zuerst nur per E-Mail mit 6-stelligem Code, ohne Passwort. Ein Code statt eines Links, weil Links oft im falschen Browser aufgehen
+   (Mail-App) und nur einmal gelten. Anmelden und Registrieren sind derselbe Schritt.
+2. Später Google. Gleiche E-Mail-Adresse heisst gleiches Konto, Supabase verknüpft das automatisch.
+3. Apple zuletzt und nur bei Bedarf: braucht ein Entwicklerkonto bei Apple und alle 6 Monate einen neuen Schlüssel.
+
+**Technik**
+- Supabase für Konten und Profile, über Vercel eingebunden. Region Zürich oder Frankfurt, sie lässt sich später nicht ändern.
+- Die Events bleiben, wo sie sind (Blob, täglicher Scan). In der Datenbank liegt nur, was zu einem Konto gehört.
+- Jede Tabelle ist mit Row Level Security gesperrt: Ein Konto liest und schreibt nur die eigenen Zeilen. Das wird getestet, bevor
+  echte Konten dazukommen.
+- `profiles`: `user_id`, `likes[]` (Themen und Orte). `marks`: `user_id`, `event_id`, `kind` (`star|hide`). Markierungen werden
+  30 Tage nach dem Event gelöscht.
+- Mails brauchen einen eigenen Versanddienst und eine eigene Domain. Der eingebaute Versand von Supabase schickt nur 2 Mails pro
+  Stunde und nur an Mitglieder des eigenen Teams.
+- Kosten (Stand Dezember 2026): Der Gratisplan reicht für den Anfang, pausiert aber nach einer Woche ohne Nutzung. Pro ab 25 $ im Monat.
+
+**Profilseite** (ersetzt das Feld hinter „mein profil“)
+- Interessen: Themen und Orte, wie heute
+- Gemerkte und ausgeblendete Events, einzeln rückgängig zu machen
+- Konto: E-Mail-Adresse, abmelden, Daten exportieren, Konto löschen. Löschen entfernt alles sofort.
+- Kein Name, kein Bild, keine öffentliche Seite
+
+**Erste Anmeldung:** Die Auswahl aus dem Browser kommt ins Konto. Ist dort schon etwas, werden beide zusammengelegt. Nach dem
+Abmelden bleibt im Browser nichts davon zurück.
+
+**Fertig, wenn:** Anmelden auf zwei Geräten zeigt dieselbe Auswahl, ein fremdes Konto kommt nicht an die Daten, Export und Löschen
+funktionieren, und ohne Konto läuft alles wie vorher.
 
 ## Akkuratheit (Vorschlag)
 
@@ -58,9 +91,33 @@ Kein Tracking. Export und Löschen selbst auslösbar. Datenschutzerklärung und 
 3. Konten, Profil, Ranking
 4. Kleine Testgruppe, dann öffentlich
 
+## Ideen für später
+
+**Telegram-Kanal**, der automatisch postet:
+- Wochenende: was am Freitag, Samstag und Sonntag läuft (Vorschlag: Donnerstagabend)
+- Unter der Woche: was von Montag bis Donnerstag läuft (Vorschlag: Sonntagabend)
+- Ein Kanal ist für alle gleich, also ohne Profil: pro Tag die neutrale Auswahl wie im Portal, dazu der Link auf den ganzen Tag
+- Kein Post, wenn der Scan veraltet ist. Das Bot-Token liegt nur bei Vercel, nie im Repo.
+
+**„Schick mich an ein Event“** im Profil, eine Art Event-Tinder. Zeigt genau ein Event, für heute oder einen gewählten Tag:
+- *Bester Match:* das Event, das am besten zum Profil passt, mit Grund
+- *Zufall:* irgendeines, bewusst ohne Profil. Geht auch ohne Konto.
+- Danach: „bin dabei“ (merken, Kalender), „nächstes“ oder „ausblenden“. „Nächstes“ wird nicht gespeichert.
+- Nie abgesagte, ausverkaufte, ausgeblendete oder schon begonnene Events
+
+**MCP-Connector für Agents:** Leute fragen ihren eigenen Assistenten, was läuft, und er holt die Events hier.
+- Ohne Konto: suchen nach Tag, Kategorie, Ort und Text, neutral wie im Portal
+- Mit Konto: Anmeldung über OAuth, dann sortiert nach Profil und mit Grund. Ausgeblendetes fehlt.
+- Zuerst nur lesen. Der Zugriff ist im Profil sichtbar und widerrufbar, der Agent sieht nur das eigene Profil.
+- Liefert Fakten mit Link zur Quelle und dem Stand des Scans
+
+Alle drei brauchen dieselbe Auswahl- und Rankingregel wie das Portal. Heute steckt sie in `web/index.html` und muss vorher an einen
+gemeinsamen Ort. Telegram und MCP geben Events ausserhalb der Seite weiter: erst, wenn die Nutzungsrechte der Quellen geklärt sind.
+MCP mit Profil setzt das Login voraus. „Bester Match“ geht schon mit dem Profil im Browser.
+
 ## Offene Entscheide
 
-- [ ] Datenbank und Login (Vorschlag: Supabase mit Magic Link)
+- [ ] Login: Supabase mit E-Mail-Code wie oben? Versanddienst und Region?
 - [ ] Nur Kultur, oder auch Sport, Märkte, Kurse, Kinderprogramm?
 - [ ] Wo endet Bern (Gemeinden der Agglo)?
-- [ ] Name, Domain, Lizenz
+- [ ] Name, Domain, Lizenz (die Domain braucht es vor dem Login, für den Mailversand)
