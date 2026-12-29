@@ -70,7 +70,7 @@ grid-template-areas:"t p h m";grid-template-columns:64px 132px minmax(0,1fr) min
 .ev.hit{--ring:var(--accent)}
 .ev.top{row-gap:20px;padding:24px 0;grid-template-areas:"t h p" "t m p";grid-template-columns:64px minmax(0,1fr) minmax(0,46%);grid-template-rows:auto 1fr}
 .tm{grid-area:t;padding-top:4px;font-family:var(--mono);font-size:17px;font-weight:500;color:var(--dim)}.hit .tm{color:var(--accent)}
-.pic{grid-area:p;width:100%;aspect-ratio:3/2;border-radius:4px;background:repeating-radial-gradient(circle at var(--x) var(--y),var(--ring) 0 1.5px,transparent 1.5px var(--gap)),var(--panel)}
+.pic{grid-area:p;width:100%;aspect-ratio:3/2;background:repeating-radial-gradient(circle at var(--x) var(--y),var(--ring) 0 1.5px,transparent 1.5px var(--gap)),var(--panel)}
 .top .pic{background:repeating-radial-gradient(circle at var(--x) var(--y),var(--ring) 0 2px,transparent 2px calc(var(--gap)*2)),var(--panel)}
 /* Pictures come straight from the source. Always black and white. If one is missing or fails, the rings stay. */
 .pic{position:relative;overflow:hidden;isolation:isolate}
