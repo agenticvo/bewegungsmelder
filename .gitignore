@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+node_modules/
+.env*
+!.env.example
+.vercel
+.claude/
+# gescannte Events gehören in die Datenbank, nicht ins Repo
+data/
