@@ -11,12 +11,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from . import bka
+from . import bka, small
+from .houses import Bernexpo, CafeKairo, Dampfzentrale, Generationenhaus, KinoRex, Progr
 from .jsonld import Gaskessel, VereinAmSee
 from .merge import merge
 from .pages import BuehnenBern, Reitschule
 
-SOURCES = [Gaskessel, VereinAmSee, BuehnenBern, Reitschule, bka]  # most direct first: a venue beats an agenda
+SOURCES = [Gaskessel, VereinAmSee, BuehnenBern, Reitschule, Dampfzentrale, CafeKairo, Bernexpo, KinoRex, Progr,
+           Generationenhaus, *small.ALL, bka]  # most direct first: a venue beats an agenda
 
 
 def local_now():

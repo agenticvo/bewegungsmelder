@@ -2,6 +2,7 @@
 import html
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 
@@ -65,6 +66,12 @@ def price_text(values):
     return (f"CHF {fmt(lo)}" if lo == hi else f"CHF {fmt(lo)}–{fmt(hi)}"), False
 
 
+def picture_url(s):
+    """Only https, and with special characters encoded"""
+    s = html.unescape(s or "")
+    return urllib.parse.quote(s, safe=":/?&=%+,;@()~") if s.startswith("https://") else None
+
+
 def event(*, title, date, venue, url, source, time=None, date_end=None, days=None, subtitle=None, city="Bern",
           category="other", tags=(), price=None, free=None, status="scheduled", image=None):
     """Unknown stays None. `date_end` and `days` are only set for runs such as exhibitions.
@@ -77,6 +84,6 @@ def event(*, title, date, venue, url, source, time=None, date_end=None, days=Non
         "venue": clean(venue), "city": clean(city) or "Bern",
         "category": category if category in CATEGORIES else "other", "tags": sorted(set(tags)),
         "price": price, "free": free, "status": status,
-        "url": url, "image": image if str(image).startswith("https://") else None,
+        "url": url, "image": picture_url(image),
         "source": source, "also": [], "first_seen": None, "last_verified": None,
     }

@@ -19,22 +19,27 @@ reichen die wöchentlichen Termine nur etwa zwei Wochen voraus.
 |---|---|
 | Bühnen Bern | https://buehnenbern.ch/spielplan/programm/ |
 | Reitschule | http://www.reitschule.ch/reitschule/?programm (ohne Preise und ohne Seite pro Event) |
-
-Einzelne Anlässe in Dachstock und Rössli stehen nur in der Kulturagenda, nicht im Programm der Reitschule.
-
-## HTML, Termine ohne JavaScript lesbar
-
-| Quelle | Einstieg |
-|---|---|
-| Museum für Kommunikation | https://www.mfk.ch/besuchen/news-events/agenda |
-| Berner Generationenhaus | https://www.begh.ch/veranstaltungen |
-| ALPS Alpines Museum | https://www.alps.museum/ |
+| Dampfzentrale | https://www.dampfzentrale.ch/ (ohne Preise) |
 | Café Kairo | https://www.cafe-kairo.ch/programm |
+| Bernexpo | https://bernexpo.ch/de/kalender (ohne Uhrzeit und Preis) |
+| Kino Rex | https://www.rexbern.ch/programm (reicht etwa eine Woche voraus, ohne Preise) |
+| Progr | https://www.progr.ch/de/agenda/ (mit Stadtgalerie und Gästen im Haus) |
+| Berner Generationenhaus | https://www.begh.ch/veranstaltungen (auch Beratungen und Sprechstunden) |
+| Lichtspiel | https://lichtspiel.ch/de/agenda/aktuelles-programm/ (JSON-LD, Uhrzeit aus Text und Titel) |
+| Museum für Kommunikation | https://www.mfk.ch/besuchen/news-events/agenda |
+| ALPS Alpines Museum | https://www.alps.museum/ |
+| HKB | https://www.hkb.bfh.ch/de/aktuell/veranstaltungen/ (ohne Biel und online, reicht etwa drei Wochen voraus) |
 | Schwobhaus | https://schwobhaus.ch/kalender/ |
 | The Ones We Love | https://www.theoneswelove.ch/en/Bern |
+| Kult Movie Gang | https://kultmoviegang.ch/ (nur die nächsten sechs Termine, Kino und Uhrzeit nicht immer genannt) |
 | feminisTTischli | https://feministen.ch/events/bern/ |
-| Ciné Liminal | https://www.cineliminal.ch/events |
-| Zoo Bar | https://www.zoobar.ch/ |
+| Orbital Garden | https://orbitalgarden.com/program/ |
+| Fauna Berna | https://faunaberna.ch/events/ (eigene Schnittstelle) |
+| Bad Bonn (Düdingen) | https://club.badbonn.ch/ (ausserhalb des Gebiets, bewusst dabei) |
+| Zoo Bar | https://www.zoobar.ch/ (Ende 2026 ohne kommende Termine) |
+| Ciné Liminal | https://www.cineliminal.ch/events (Ende 2026 ohne kommende Termine) |
+
+Einzelne Anlässe in Dachstock und Rössli stehen nur in der Kulturagenda, nicht im Programm der Reitschule.
 
 ## Noch zu prüfen
 
@@ -42,18 +47,8 @@ Einzelne Anlässe in Dachstock und Rössli stehen nur in der Kulturagenda, nicht
 |---|---|
 | ONO | https://www.onobern.ch/ (ohne JavaScript leer) |
 | Naturhistorisches Museum | https://www.nmbe.ch/de/kalender (keine Daten im HTML) |
-| Queerfeministischer Raum (QFR) | https://qfrbern.ch/ |
+| Queerfeministischer Raum (QFR) | https://qfrbern.ch/ (ohne JavaScript leer) |
 | Cinématte | https://cinematte.ch/ (Programm als PDF) |
-| Kino Rex | https://www.rexbern.ch/programm |
-| Lichtspiel | https://lichtspiel.ch/de/agenda/aktuelles-programm/ |
-| Kult Movie Gang | https://kultmoviegang.ch/ |
-| Progr | https://www.progr.ch/de/agenda/ |
-| Dampfzentrale | https://www.dampfzentrale.ch/ |
-| Orbital Garden | https://orbitalgarden.com/program/ |
-| Bad Bonn (Düdingen) | https://club.badbonn.ch/ |
-| HKB | https://www.hkb.bfh.ch/de/aktuell/veranstaltungen/ |
-| Bernexpo | https://bernexpo.ch/de/kalender |
-| Fauna Berna | https://faunaberna.ch/events/ |
 | PETZI | https://www.petzi.ch/de/ (ohne JavaScript nur 1–2 Tage) |
 | Eventfrog | https://eventfrog.ch/de/events/bern.html (ohne JavaScript nur 1–2 Tage) |
 | Critical Mass Bern | Einstieg gesucht |

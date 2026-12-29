@@ -11,6 +11,10 @@ SEVERITY = ("scheduled", "sold_out", "postponed", "cancelled")
 # Sources name the same house differently, or name the room.
 VENUES = [(re.compile(p), key) for p, key in (
     (r"^vidmar", "vidmarhallen"), (r"^stadttheater(-mansarde|-foyer)?$", "stadttheater"), (r"^tojo", "tojo-theater"),
+    (r"turnhalle.*progr|progr.*turnhalle|^bee-flat", "progr-turnhalle"), (r"progr.*aula|aula.*progr", "progr-aula"),
+    (r"^(auditorium-hkb|hkb-auditorium|hochschule-der-kuenste)", "hkb-auditorium"),
+    (r"^erlacherhof", "erlacherhof"), (r"nydeggkirche", "nydeggkirche"),
+    (r"^kulturpunkt", "kulturpunkt"), (r"sonarraum", "sonarraum"),
     (r"^(konservatorium|konsi)", "konservatorium"), (r"^(roessli|sous-?le-?pont)", "roessli-sous-le-pont"),
     (r"^(.+)-grosser-saal$", r"\1"),
 )]
@@ -55,14 +59,19 @@ def minutes(t):
 
 def same(a, b):
     """The same happening, told by two entries?"""
-    if a["date"] != b["date"] or a["date_end"] != b["date_end"] or venue_key(a) != venue_key(b):
+    if a["date_end"] != b["date_end"] or venue_key(a) != venue_key(b):
         return False
+    if a["date"] != b["date"]:  # two sources may disagree about the first day of an exhibition, not about the last
+        return bool(a["date_end"]) and a["source"] != b["source"] and words(a["title"]) == words(b["title"])
     gap = abs(minutes(a["time"]) - minutes(b["time"])) if a["time"] and b["time"] else 0
     x, y = words(a["title"]), words(b["title"])
     if a["source"] == b["source"]:  # two shows on one day are two events
         exact = a["time"] is not None and a["time"] == b["time"] and not a["date_end"]
         # entered twice, once with more words: same minute, same room, at least three words in common
         return gap == 0 and (x == y or (exact and len(x & y) >= 3 and (x <= y or y <= x)))
+    numbers = [re.findall(r"\d+", e["title"]) for e in (a, b)]
+    if a["time"] and b["time"] and gap <= 30 and len(x & y) >= 3 and numbers[0] == numbers[1]:
+        return True  # worded differently, but never "Teil 1" and "Teil 2"
     return gap <= MAX_GAP and similar(a, b)
 
 
@@ -70,6 +79,13 @@ def listed_daily(run, events):
     """An agenda lists "7 to 10 January" where the venue lists every single day."""
     return [o for o in events if not o["date_end"] and o["source"] != run["source"]
             and run["date"] <= o["date"] <= run["date_end"] and venue_key(o) == venue_key(run) and similar(o, run)]
+
+
+def open_day(day, events):
+    """The venue lists a run, an agenda lists one of its days under the same title."""
+    return next((o for o in events if o["date_end"] and not day["date_end"] and o["source"] != day["source"]
+                 and o["date"] <= day["date"] <= o["date_end"] and venue_key(o) == venue_key(day)
+                 and words(o["title"]) == words(day["title"])), None)
 
 
 def dedupe(events, priority):
@@ -84,7 +100,7 @@ def dedupe(events, priority):
                 o["also"] = sorted({*o["also"], e["source"]})
                 o["image"] = o.get("image") or e.get("image")
             continue
-        twin = next((o for o in out if same(o, e)), None)
+        twin = next((o for o in out if same(o, e)), None) or open_day(e, out)
         if not twin:
             out.append(e)
             continue

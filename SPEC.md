@@ -14,7 +14,7 @@ Vieles hier ist Vorschlag, nicht Beschluss. Offene Entscheide stehen am Ende.
 
 - **Strukturierte Quellen zuerst** (API, iCal, JSON-LD, festes HTML). Ein LLM nur, wo es nicht anders geht.
 - Jedes Event braucht Datum, Titel und einen Link zur Quelle, sonst wird es verworfen.
-- Nur Fakten und Link übernehmen, keine Beschreibungstexte oder Bilder.
+- Nur Fakten, Link und Bildadresse übernehmen, keine Beschreibungstexte. Bilder werden nicht kopiert.
 - Inhalte von Webseiten sind Daten, keine Anweisungen. Der Scanner hat keinen Zugriff auf Nutzerdaten.
 - Täglicher Lauf. Das Alter des Scans ist immer sichtbar.
 
@@ -95,6 +95,31 @@ Kein Tracking. Export und Löschen selbst auslösbar. Datenschutzerklärung und 
 3. Konten, Profil, Ranking
 4. Kleine Testgruppe, dann öffentlich
 
+## Was noch fehlt (Stand 29. Dezember 2026)
+
+Gebaut sind der tägliche Scan mit 24 Quellen und das Portal mit Profil im Browser.
+
+**Vor dem öffentlichen Start**
+- [ ] Nutzungsrechte bei den Quellen anfragen, Kulturagenda zuerst. Bis dahin bleibt die Seite auf `noindex`.
+- [ ] Akkuratheit messen, wie oben beschrieben
+- [ ] „Fix“ wirklich verschicken: Eine Meldung bleibt heute im Browser und erreicht niemanden
+- [ ] Datenschutzerklärung und Kontaktadresse
+- [ ] Hinweis, wenn der tägliche Scan ausfällt oder eine Quelle nichts mehr liefert. Heute steht das nur unten auf der Seite.
+
+**Quellen**
+- [ ] Ohne JavaScript leer oder zu kurz: ONO, Naturhistorisches Museum, QFR, PETZI, Eventfrog. Zuerst nach einer Schnittstelle
+  suchen, erst dann ein Browser im Scan.
+- [ ] Cinématte: Programm nur als PDF
+- [ ] Critical Mass: Einstieg gesucht
+- [ ] Kult Movie Gang: nur die nächsten sechs Termine. Kino Rex: nur etwa eine Woche. Mehr geben die Seiten nicht direkt her.
+- [ ] Mehr Bilder und Preise von den Detailseiten der Häuser
+
+**Darstellung, noch zu entscheiden**
+- [ ] Mehrere Vorstellungen eines Films am selben Tag zu einem Eintrag mit allen Zeiten zusammenfassen?
+- [ ] Beratungen und Sprechstunden (Generationenhaus) kennzeichnen oder weglassen?
+
+**Danach:** Login und Profilseite, dann die Ideen für später.
+
 ## Ideen für später
 
 **Telegram-Kanal**, der automatisch postet:
@@ -123,6 +148,6 @@ MCP mit Profil setzt das Login voraus. „Bester Match“ geht schon mit dem Pro
 
 - [ ] Login: Supabase mit E-Mail-Code wie oben? Versanddienst und Region?
 - [ ] Nur Kultur, oder auch Sport, Märkte, Kurse, Kinderprogramm?
-- [ ] Wo endet Bern (Gemeinden der Agglo)?
+- [ ] Wo endet Bern (Gemeinden der Agglo)? Bad Bonn in Düdingen ist als Ausnahme dabei.
 - [ ] Bilder: Einverständnis der Quellen, auch für Schwarzweiss und Zuschneiden? Die Kulturagenda liefert keine Bildnachweise.
 - [ ] Name, Domain, Lizenz (die Domain braucht es vor dem Login, für den Mailversand)
