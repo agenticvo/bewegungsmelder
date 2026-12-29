@@ -17,5 +17,8 @@ Python ab 3.10, keine Pakete nötig.
 - [SPEC.md](SPEC.md): was gebaut wird und warum
 - [QUELLEN.md](QUELLEN.md): woher die Events kommen
 
-**Deploy:** Jeder Push auf `main` geht auf Vercel. Der Build ([vercel.json](vercel.json)) führt den Scanner aus und legt die Events neben
-das Portal, sie kommen nie ins Repo. Bis die Nutzungsrechte der Quellen geklärt sind, bleibt die Seite auf `noindex`.
+**Deploy:** Jeder Push auf `main` geht auf Vercel und liefert nur Code aus, er scannt nicht ([vercel.json](vercel.json)).
+
+**Täglicher Scan:** Ein Vercel-Cron ruft um 04:00 UTC (05:00, im Sommer 06:00 in Bern) [api/scan.py](api/scan.py) auf. Die Funktion
+schreibt `events.json` in den Blob-Speicher, die Seite liest sie unter `/data/events.json`. Sind die Daten jünger als 20 Stunden, tut
+sie nichts. Die Events kommen nie ins Repo. Bis die Nutzungsrechte der Quellen geklärt sind, bleibt die Seite auf `noindex`.

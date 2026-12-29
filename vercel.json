@@ -1,8 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
-  "buildCommand": "python3 --version && python3 -m scanner && mkdir -p public && cp -r web/. public/ && cp -r data public/",
+  "buildCommand": "python3 -m unittest && mkdir -p public && cp -r web/. public/",
   "outputDirectory": "public",
+  "regions": ["fra1"],
+  "functions": { "api/scan.py": { "maxDuration": 300, "excludeFiles": "{web/**,public/**,tests/**,data/**}" } },
+  "crons": [{ "path": "/api/scan", "schedule": "0 4 * * *" }],
+  "rewrites": [{ "source": "/data/events.json", "destination": "https://gqdederevqa06h4u.public.blob.vercel-storage.com/events.json" }],
   "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }]
 }

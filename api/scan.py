@@ -1,0 +1,61 @@
+"""Daily scan on Vercel (see `crons` in vercel.json). Reads the last events.json from Blob, scans, writes it back.
+
+Deploys never scan. The address is public, so it does nothing while the data is younger than MIN_AGE: nobody can use it to
+flood the sources.
+"""
+import asyncio
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from vercel import blob  # noqa: E402
+
+from scanner.__main__ import dump, scan  # noqa: E402
+
+PATH = "events.json"
+MIN_AGE = timedelta(hours=20)
+
+
+async def load():
+    """-> last events.json, or None before the first scan. Any other error stops the run, so good data is never lost."""
+    try:
+        return json.loads((await blob.get_blob(PATH, access="public")).body)
+    except blob.BlobNotFoundError:
+        return None
+
+
+async def run():
+    """-> (HTTP status, message)"""
+    last = await load()
+    if last and datetime.now(timezone.utc) - datetime.fromisoformat(last["scanned_at"]) < MIN_AGE:
+        return 200, f"still fresh, scanned at {last['scanned_at']}"
+    out, lines = scan(last["events"] if last else [])
+    print("\n".join(lines))
+    if out is None:
+        return 502, "no source readable, old data kept"
+    await blob.put_blob(PATH, dump(out).encode("utf-8"), access="public", content_type="application/json",
+                        allow_overwrite=True, cache_control_max_age=60)
+    return 200, f"{len(out['events'])} events, scanned at {out['scanned_at']}"
+
+
+class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        try:
+            token = self.headers.get("x-vercel-oidc-token")
+            if token:  # Vercel hands functions their Blob access per request, the SDK reads it from here
+                os.environ["VERCEL_OIDC_TOKEN"] = token
+            status, message = asyncio.run(run())
+        except Exception as ex:
+            print(f"scan failed: {ex!r}", file=sys.stderr)
+            status, message = 500, "scan failed, old data kept"
+        print(message)
+        self.send_response(status)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write((message + "\n").encode("utf-8"))

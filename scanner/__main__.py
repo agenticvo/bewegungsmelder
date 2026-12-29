@@ -35,32 +35,43 @@ def run_source(source, lo, hi):
         return None, {**info, "status": "fail", "count": 0, "note": f"{type(ex).__name__}: {ex}"[:300]}
 
 
+def scan(previous=(), days=21):
+    """-> (contents of events.json, or None if no source was readable; status lines)"""
+    now = local_now()
+    lo, hi = now.date(), now.date() + timedelta(days=days - 1)
+    with ThreadPoolExecutor() as pool:
+        done = list(pool.map(lambda s: run_source(s, lo, hi), SOURCES))
+    lines = [f"{info['status']:8}{info['id']:14}{info['count']:4}  {info['note']}" for _, info in done]
+    if all(events is None for events, _ in done):
+        return None, lines
+    stamp = now.isoformat(timespec="seconds")
+    events = merge({info["id"]: ev for ev, info in done}, list(previous), stamp, lo, hi, [s.ID for s in SOURCES])
+    return {"scanned_at": stamp, "window": {"from": lo.isoformat(), "to": hi.isoformat()},
+            "sources": [info for _, info in done], "events": events}, lines
+
+
+def dump(out):
+    return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="scanner")
     ap.add_argument("--days", type=int, default=21)
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "data" / "events.json")
     args = ap.parse_args(argv)
-    now = local_now()
-    lo, hi = now.date(), now.date() + timedelta(days=args.days - 1)
 
-    with ThreadPoolExecutor() as pool:
-        done = list(pool.map(lambda s: run_source(s, lo, hi), SOURCES))
-    for _, info in done:
-        print(f"{info['status']:8}{info['id']:14}{info['count']:4}  {info['note']}")
-    if all(events is None for events, _ in done):
+    previous = json.loads(args.out.read_text(encoding="utf-8"))["events"] if args.out.exists() else []
+    out, lines = scan(previous, args.days)
+    print("\n".join(lines))
+    if out is None:
         print("FAILED: no source readable, old file kept", file=sys.stderr)
         return 1
 
-    previous = json.loads(args.out.read_text(encoding="utf-8"))["events"] if args.out.exists() else []
-    stamp = now.isoformat(timespec="seconds")
-    events = merge({info["id"]: ev for ev, info in done}, previous, stamp, lo, hi, [s.ID for s in SOURCES])
-    out = {"scanned_at": stamp, "window": {"from": lo.isoformat(), "to": hi.isoformat()},
-           "sources": [info for _, info in done], "events": events}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_suffix(".tmp")
-    tmp.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    tmp.write_text(dump(out), encoding="utf-8")
     os.replace(tmp, args.out)
-    print(f"{len(events)} events, {lo} to {hi} -> {args.out}")
+    print(f"{len(out['events'])} events, {out['window']['from']} to {out['window']['to']} -> {args.out}")
     return 0
 
 
